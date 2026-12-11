@@ -47,10 +47,15 @@ export class WarehousesRepository {
         country_code: string | null;
         status: string;
         location_count: string;
+        on_hand_units: string;
+        sku_count: string;
       }>
     >(
       `SELECT w.id, w.code, w.name, w.city, w.country_code, w.status,
-              (SELECT COUNT(*) FROM storage_locations l WHERE l.warehouse_id = w.id AND l.status = 'active') AS location_count
+              (SELECT COUNT(*) FROM storage_locations l WHERE l.warehouse_id = w.id AND l.status = 'active') AS location_count,
+              (SELECT COALESCE(SUM(b.on_hand), 0) FROM inventory_balances b WHERE b.warehouse_id = w.id) AS on_hand_units,
+              (SELECT COUNT(DISTINCT b.product_variant_id) FROM inventory_balances b
+                WHERE b.warehouse_id = w.id AND b.on_hand > 0) AS sku_count
          FROM warehouses w WHERE ${where}
         ORDER BY w.code ${q.sortDirection === 'desc' ? 'DESC' : 'ASC'}
         LIMIT ${q.pageSize} OFFSET ${pageOffset(q)}`,
@@ -65,6 +70,8 @@ export class WarehousesRepository {
         countryCode: r.country_code,
         status: r.status,
         locationCount: Number(r.location_count),
+        onHandUnits: Number(r.on_hand_units),
+        skuCount: Number(r.sku_count),
       })),
       Number(count),
       q,

@@ -97,6 +97,56 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'inventory',
+        title: 'Stock on hand',
+        canActivate: [permissionGuard],
+        data: { breadcrumb: 'Stock on hand', permission: Permission.InventoryRead },
+        loadComponent: () =>
+          import('./features/inventory/stock.component').then((m) => m.StockComponent),
+      },
+      {
+        path: 'inventory/movements',
+        title: 'Stock movements',
+        canActivate: [permissionGuard],
+        data: { breadcrumb: 'Stock movements', permission: Permission.InventoryRead },
+        loadComponent: () =>
+          import('./features/inventory/movements.component').then((m) => m.MovementsComponent),
+      },
+      {
+        path: 'purchasing/orders',
+        title: 'Purchase orders',
+        canActivate: [permissionGuard],
+        data: { breadcrumb: 'Purchase orders', permission: Permission.PurchasingRead },
+        loadComponent: () =>
+          import('./features/purchasing/purchase-orders-list.component').then(
+            (m) => m.PurchaseOrdersListComponent,
+          ),
+      },
+      {
+        path: 'purchasing/orders/:id',
+        title: 'Purchase order',
+        canActivate: [permissionGuard],
+        data: {
+          breadcrumb: 'Purchase order',
+          parentCrumb: { label: 'Purchase orders', url: '/purchasing/orders' },
+          permission: Permission.PurchasingRead,
+        },
+        loadComponent: () =>
+          import('./features/purchasing/purchase-order-detail.component').then(
+            (m) => m.PurchaseOrderDetailComponent,
+          ),
+      },
+      {
+        path: 'purchasing/receipts',
+        title: 'Goods receipts',
+        canActivate: [permissionGuard],
+        data: { breadcrumb: 'Goods receipts', permission: Permission.PurchasingRead },
+        loadComponent: () =>
+          import('./features/purchasing/goods-receipts.component').then(
+            (m) => m.GoodsReceiptsComponent,
+          ),
+      },
+      {
         path: 'settings/profile',
         title: 'Profile',
         data: { breadcrumb: 'Profile & security' },

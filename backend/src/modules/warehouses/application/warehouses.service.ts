@@ -10,6 +10,7 @@ import {
 } from '../../../common/domain/codes';
 import { BusinessRuleError, ConflictError, NotFoundError } from '../../../common/errors/domain-errors';
 import { AuditService } from '../../audit/audit.service';
+import { InventoryRepository } from '../../inventory/persistence/inventory.repository';
 import {
   CreateLocationDto,
   CreateWarehouseDto,
@@ -26,6 +27,7 @@ export class WarehousesService {
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly repository: WarehousesRepository,
     private readonly audit: AuditService,
+    private readonly inventory: InventoryRepository,
   ) {}
 
   private record(
@@ -234,16 +236,19 @@ export class WarehousesService {
     });
   }
 
-  /**
-   * Archival guard: physical stock must be transferred or adjusted out first.
-   * The inventory tables arrive in Milestone 5, which implements this check.
-   */
+  /** Archival guard: stock must be issued or adjusted out of a warehouse or location before archiving it. */
   private async assertNoStock(
-    _m: EntityManager,
-    _ctx: TenantContext,
-    _scope: { warehouseId?: string; locationId?: string },
-    _label: string,
+    m: EntityManager,
+    ctx: TenantContext,
+    scope: { warehouseId?: string; locationId?: string },
+    label: string,
   ): Promise<void> {
-    return Promise.resolve();
+    const holds = await this.inventory.holdsStock(m, ctx.organizationId, {
+      warehouseId: scope.warehouseId,
+      storageLocationId: scope.locationId,
+    });
+    if (holds) {
+      throw new BusinessRuleError(`Cannot archive ${label}: it still holds stock`);
+    }
   }
 }

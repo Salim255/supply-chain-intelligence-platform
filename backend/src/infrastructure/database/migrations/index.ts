@@ -1,5 +1,10 @@
 import { IdentitySchema1700000000001 } from './1700000000001-IdentitySchema';
 import { CatalogSuppliersWarehouses1700000000002 } from './1700000000002-CatalogSuppliersWarehouses';
+import { InventoryPurchasing1700000000003 } from './1700000000003-InventoryPurchasing';
 
 /** Ordered list of schema migrations. */
-export const MIGRATIONS = [IdentitySchema1700000000001, CatalogSuppliersWarehouses1700000000002];
+export const MIGRATIONS = [
+  IdentitySchema1700000000001,
+  CatalogSuppliersWarehouses1700000000002,
+  InventoryPurchasing1700000000003,
+];

@@ -1,7 +1,8 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import { ThrottlerException } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
-import { DomainError, ErrorCode } from '../errors/domain-errors';
+import { RuleViolation } from '../../engine/shared/rule-violation';
+import { BusinessRuleError, DomainError, ErrorCode } from '../errors/domain-errors';
 import { translatePostgresError } from '../errors/postgres-errors';
 
 export interface ErrorResponseBody {
@@ -56,7 +57,12 @@ export class GlobalExceptionFilter implements ExceptionFilter {
 
   private toBody(exception: unknown, path: string): ErrorResponseBody {
     const base = { path, timestamp: new Date().toISOString() };
-    const domain = exception instanceof DomainError ? exception : translatePostgresError(exception);
+    const domain =
+      exception instanceof DomainError
+        ? exception
+        : exception instanceof RuleViolation
+          ? new BusinessRuleError(exception.message, { rule: exception.rule, ...exception.details })
+          : translatePostgresError(exception);
     if (domain) {
       return {
         statusCode: STATUS_BY_CODE[domain.code],

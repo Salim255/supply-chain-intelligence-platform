@@ -18,6 +18,21 @@ export default tseslint.config(
     },
   },
   {
+    // The engine is pure domain logic: no framework, ORM or application-module imports.
+    files: ['src/engine/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group: ['@nestjs/*', 'typeorm', 'pg', '@angular/*', 'express'], message: 'The engine must stay framework-independent.' },
+            { group: ['**/modules/**', '**/infrastructure/**', '**/common/**'], message: 'The engine must not depend on application code.' },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['src/infrastructure/database/seeds/**/*.ts', 'src/main.ts'],
     rules: { 'no-console': 'off' },
   },

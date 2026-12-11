@@ -161,3 +161,197 @@ export interface WarehouseDetail {
   updatedAt: string;
   locations: StorageLocation[];
 }
+
+// --- Inventory -------------------------------------------------------------------
+
+export interface Balance {
+  id: string;
+  productVariantId: string;
+  sku: string;
+  variantName: string;
+  productId: string;
+  productName: string;
+  unitOfMeasure: string;
+  warehouseId: string;
+  warehouseCode: string;
+  warehouseName: string;
+  storageLocationId: string;
+  locationCode: string;
+  locationPath: string;
+  onHand: number;
+  reserved: number;
+  blocked: number;
+  available: number;
+  updatedAt: string;
+}
+
+export type MovementType =
+  'receipt' | 'opening_stock' | 'adjustment_in' | 'adjustment_out' | 'issue';
+
+export interface Movement {
+  id: string;
+  operationId: string;
+  movementType: MovementType;
+  productVariantId: string;
+  sku: string;
+  productName: string;
+  warehouseCode: string;
+  storageLocationId: string;
+  locationPath: string;
+  quantity: number;
+  balanceAfter: number;
+  referenceType: 'inventory_adjustment' | 'goods_receipt';
+  referenceId: string;
+  referenceNumber: string | null;
+  reason: string | null;
+  createdBy: string | null;
+  occurredAt: string;
+}
+
+export interface Adjustment {
+  id: string;
+  operationId: string;
+  kind: 'opening_stock' | 'adjustment' | 'issue';
+  quantity: number;
+  reason: string | null;
+  createdAt: string;
+  replayed: boolean;
+  movements: Movement[];
+}
+
+export interface Reconciliation {
+  checkedAt: string;
+  balancesChecked: number;
+  movementsChecked: number;
+  consistent: boolean;
+  issues: Array<{
+    key: string;
+    label: string;
+    onHand: number;
+    movementTotal: number;
+    lastBalanceAfter: number | null;
+    problem: string;
+  }>;
+}
+
+export interface LocationOption extends StorageLocation {
+  warehouseCode: string;
+}
+
+// --- Purchasing ------------------------------------------------------------------
+
+export type PurchaseOrderStatus =
+  'draft' | 'confirmed' | 'partially_received' | 'received' | 'cancelled';
+
+interface Ref {
+  id: string;
+  code: string;
+  name: string;
+}
+
+export interface PurchaseOrderListItem {
+  id: string;
+  number: string;
+  status: PurchaseOrderStatus;
+  currency: string;
+  orderDate: string;
+  expectedDate: string | null;
+  totalAmount: string;
+  supplier: Ref;
+  warehouse: Ref;
+  lineCount: number;
+  unitsOrdered: number;
+  unitsReceived: number;
+  createdAt: string;
+}
+
+export interface PurchaseOrderLine {
+  id: string;
+  lineNo: number;
+  productVariantId: string;
+  sku: string;
+  variantName: string;
+  productName: string;
+  unitOfMeasure: string;
+  quantityOrdered: number;
+  quantityReceived: number;
+  quantityRemaining: number;
+  unitPrice: string;
+  lineTotal: string;
+}
+
+export interface PurchaseOrder {
+  id: string;
+  number: string;
+  status: PurchaseOrderStatus;
+  supplier: Ref;
+  warehouse: Ref;
+  currency: string;
+  orderDate: string;
+  expectedDate: string | null;
+  notes: string | null;
+  totalAmount: string;
+  unitsOrdered: number;
+  unitsReceived: number;
+  createdBy: string | null;
+  confirmedAt: string | null;
+  cancelledAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  lines: PurchaseOrderLine[];
+  receipts: Array<{
+    id: string;
+    number: string;
+    receivedAt: string;
+    totalAmount: string;
+    units: number;
+    receivedBy: string | null;
+  }>;
+}
+
+export interface GoodsReceiptListItem {
+  id: string;
+  number: string;
+  receivedAt: string;
+  totalAmount: string;
+  currency: string;
+  receivedBy: string | null;
+  purchaseOrder: { id: string; number: string };
+  supplierName: string;
+  warehouseCode: string;
+  units: number;
+  lineCount: number;
+}
+
+export interface GoodsReceipt {
+  id: string;
+  number: string;
+  operationId: string;
+  purchaseOrder: { id: string; number: string; status: PurchaseOrderStatus };
+  supplier: Ref;
+  warehouse: Ref;
+  receivedAt: string;
+  notes: string | null;
+  currency: string;
+  totalAmount: string;
+  receivedBy: string | null;
+  lines: Array<{
+    id: string;
+    purchaseOrderLineId: string;
+    lineNo: number;
+    productVariantId: string;
+    sku: string;
+    variantName: string;
+    storageLocationId: string;
+    locationPath: string;
+    quantity: number;
+    unitPrice: string;
+    lineTotal: string;
+  }>;
+}
+
+export interface ReceiptResult {
+  replayed: boolean;
+  receipt: GoodsReceipt;
+  purchaseOrder: PurchaseOrder;
+}

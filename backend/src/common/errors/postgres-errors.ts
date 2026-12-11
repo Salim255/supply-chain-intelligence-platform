@@ -26,6 +26,10 @@ const CONSTRAINT_MESSAGES: Record<string, string> = {
   ck_inventory_balances_on_hand_non_negative: 'Physical inventory cannot become negative',
   ck_inventory_balances_available_non_negative: 'Inventory cannot drop below reserved and blocked quantities',
   ck_po_lines_received_le_ordered: 'Received quantity cannot exceed ordered quantity',
+  uq_po_lines_order_variant: 'This SKU is already on the purchase order; change the existing line instead',
+  uq_inventory_adjustments_operation: 'This operation was already submitted',
+  uq_goods_receipts_operation: 'This receipt was already submitted',
+  ck_stock_movements_balance: 'Physical inventory cannot become negative',
 };
 
 export function isUniqueViolation(error: unknown, constraint?: string): boolean {
