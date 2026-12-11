@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+out-tsc/
+.angular/
+coverage/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+
+# Local PostgreSQL cluster and runtime files
+.local/
+
+# Test artefacts
+test-results/
+playwright-report/
+*.log
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Database dumps
+*.dump
+*.sql.gz
