@@ -198,7 +198,7 @@ import { ListState } from '../../shared/list-state';
     @if (categoriesOpen()) {
       <app-modal title="Product categories" (closed)="categoriesOpen.set(false)">
         <app-form-error [error]="formError()" />
-        <form class="inline-form" (ngSubmit)="addCategory()">
+        <form class="inline-form" (submit)="$event.preventDefault(); addCategory()">
           <label class="sr-only" for="c-name">New category name</label>
           <input
             id="c-name"

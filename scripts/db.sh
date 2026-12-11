@@ -12,6 +12,8 @@
 #   status      show cluster status
 #   create      create application role + dev and test databases, write backend/.env if missing
 #   reset-test  drop and recreate the isolated test database
+#   reset-db N  drop and recreate database N (refuses the dev database; used for scip_e2e)
+#   url N       print the connection URL for database N (app role; used by scripts)
 #   psql        open psql on the dev database as the superuser
 #
 # Override binaries with PG_BIN=/path/to/postgres/bin if pg_ctl is not on PATH.
@@ -123,6 +125,23 @@ cmd_reset_test() {
   echo "Recreated $TEST_DB"
 }
 
+cmd_reset_db() {
+  db="${1:-}"
+  case "$db" in
+    "" ) echo "Usage: scripts/db.sh reset-db <database>" >&2; exit 1 ;;
+    "$DEV_DB" ) echo "Refusing to reset the development database $DEV_DB" >&2; exit 1 ;;
+  esac
+  printf '%s' "$db" | grep -Eq '^[a-z][a-z0-9_]{0,62}$' || { echo "Invalid database name: $db" >&2; exit 1; }
+  su_psql -d postgres -c "DROP DATABASE IF EXISTS \"$db\" WITH (FORCE)" >/dev/null
+  ensure_database "$db"
+  echo "Recreated $db"
+}
+
+cmd_url() {
+  db="${1:-$DEV_DB}"
+  printf 'postgres://%s:%s@%s:%s/%s\n' "$APP_USER" "$(cat "$APP_PWFILE")" "$HOST" "$PORT" "$db"
+}
+
 case "${1:-}" in
   init) cmd_init ;;
   start) cmd_start ;;
@@ -130,6 +149,8 @@ case "${1:-}" in
   status) cmd_status ;;
   create) cmd_create ;;
   reset-test) cmd_reset_test ;;
+  reset-db) cmd_reset_db "${2:-}" ;;
+  url) cmd_url "${2:-}" ;;
   psql) su_psql -d "$DEV_DB" ;;
-  *) sed -n '2,20p' "$0"; exit 1 ;;
+  *) sed -n '2,22p' "$0"; exit 1 ;;
 esac

@@ -16,7 +16,6 @@
     "migration:revert": "npm run typeorm -- migration:revert",
     "migration:show": "npm run typeorm -- migration:show",
     "bootstrap:admin": "ts-node -r tsconfig-paths/register src/infrastructure/database/seeds/bootstrap-admin.ts",
-    "seed:demo": "ts-node -r tsconfig-paths/register src/infrastructure/database/seeds/demo-data.ts",
     "lint": "eslint \"{src,test}/**/*.ts\"",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\"",

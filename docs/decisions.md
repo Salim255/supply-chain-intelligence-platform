@@ -57,3 +57,13 @@ Decisions taken while implementing V0.1, in milestone order. Each entry states t
 - **Stock value is labelled with its method** (`last_purchase_price`): the most recent received unit price per SKU, per currency, with units that have no purchase price reported separately instead of being valued at zero. It is an indicator, not accounting valuation.
 - **Charts follow the data-viz rules:** one axis per chart, a legend only for the two-series chart, colours from validated `--viz-series-*` tokens (light and dark chosen separately), and a data table under every chart because the orange series has low contrast on white. ECharts is tree-shaken (`shared/echarts-setup.ts`: bar chart, grid, legend, tooltip, canvas) and lazy loaded: ~153 kB gzipped instead of ~311 kB.
 - **Theme switching sets `data-theme` before updating the signal**, so charts that read CSS variables in a computed re-render with the new palette.
+
+## Milestone 7 — acceptance, documentation, cleanup
+
+- **Acceptance runs on a fresh, isolated database** (`scip_e2e`, recreated by `scripts/db.sh reset-db`, which refuses the development database) against the **production Angular build**, served by a dependency-free Node static server with an `/api` proxy so the browser sees one origin as in development. This removes the dev-server reload flakiness seen in earlier milestones.
+- **Backend restart is real**: the runner stops the API process and starts a new one between two Playwright phases; state passes through a temporary file that is deleted afterwards.
+- **Secrets in acceptance**: the administrator password is generated per run and passed only through process environments; it is never printed or written to disk. The runner raises `LOGIN_RATE_LIMIT_PER_MINUTE` for its own API process because the regression suite signs in more often than the production default allows.
+- **The runner spawns Playwright asynchronously**: a synchronous spawn blocked the in-process static server (found on the first run, where every page load timed out).
+- **Bug found by the scenario**: the product-category dialog used `(ngSubmit)` on a form without a form directive, so the browser performed a native submit and reloaded the page. Fixed with an explicit `(submit)` handler.
+- **ECharts is tree-shaken** to the bar chart, grid, legend, tooltip and canvas renderer.
+- **No demo-data seeder in V0.1**: the referenced `seed:demo` script was removed rather than shipped broken; synthetic data comes from the UI, the API or the acceptance run.
