@@ -1,0 +1,153 @@
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<div class="shell" [class.sidebar-open]="sidebarOpen()">
+  <aside class="sidebar" aria-label="Primary navigation">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">SC</span>
+      <div class="brand-text">
+        <strong>Supply Chain</strong>
+        <span>Inventory Intelligence</span>
+      </div>
+      <button
+        type="button"
+        class="btn btn-ghost btn-icon close-nav"
+        aria-label="Close navigation"
+        (click)="sidebarOpen.set(false)"
+      >
+        <lucide-icon [img]="icons.X" [size]="18" />
+      </button>
+    </div>
+
+    <nav class="nav">
+      @for (section of navigation(); track section.title) {
+        <div class="nav-section">
+          <div class="nav-section-title">{{ section.title }}</div>
+          <ul>
+            @for (item of section.items; track item.route) {
+              <li>
+                <a
+                  [routerLink]="item.route"
+                  routerLinkActive="active"
+                  [routerLinkActiveOptions]="{ exact: !!item.exact }"
+                  #rla="routerLinkActive"
+                  [attr.aria-current]="rla.isActive ? 'page' : null"
+                >
+                  <lucide-icon [img]="item.icon" [size]="18" />
+                  <span>{{ item.label }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </nav>
+
+    <div class="sidebar-footer">V0.1 · offline</div>
+  </aside>
+
+  <div class="scrim" (click)="sidebarOpen.set(false)" aria-hidden="true"></div>
+
+  <div class="main-column">
+    <header class="header">
+      <button
+        type="button"
+        class="btn btn-ghost btn-icon menu-toggle"
+        aria-label="Open navigation"
+        [attr.aria-expanded]="sidebarOpen()"
+        (click)="sidebarOpen.set(true)"
+      >
+        <lucide-icon [img]="icons.Menu" [size]="20" />
+      </button>
+
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <ol>
+          @for (crumb of breadcrumbs.crumbs(); track $index; let last = $last) {
+            <li>
+              @if (crumb.url && !last) {
+                <a [routerLink]="crumb.url">{{ crumb.label }}</a>
+                <lucide-icon [img]="icons.ChevronRight" [size]="14" aria-hidden="true" />
+              } @else {
+                <span aria-current="page">{{ crumb.label }}</span>
+              }
+            </li>
+          }
+        </ol>
+      </nav>
+
+      <div class="header-actions">
+        @if (auth.organizations().length > 1) {
+          <label class="sr-only" for="org-select">Active organization</label>
+          <select
+            id="org-select"
+            class="select org-select"
+            [value]="auth.activeOrganization()?.id"
+            [disabled]="switching()"
+            (change)="switchOrganization($any($event.target).value)"
+          >
+            @for (org of auth.organizations(); track org.id) {
+              <option [value]="org.id" [selected]="org.id === auth.activeOrganization()?.id">
+                {{ org.name }}
+              </option>
+            }
+          </select>
+        } @else if (auth.activeOrganization(); as org) {
+          <span class="org-name" title="Active organization">{{ org.name }}</span>
+        }
+
+        <button
+          type="button"
+          class="btn btn-ghost btn-icon"
+          [attr.aria-label]="
+            theme.effective() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'
+          "
+          (click)="theme.toggle()"
+        >
+          <lucide-icon [img]="theme.effective() === 'dark' ? icons.Sun : icons.Moon" [size]="18" />
+        </button>
+
+        <div class="user-menu">
+          <button
+            type="button"
+            class="user-button"
+            aria-haspopup="menu"
+            [attr.aria-expanded]="userMenuOpen()"
+            (click)="userMenuOpen.set(!userMenuOpen())"
+            data-testid="user-menu"
+          >
+            <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+            <span class="user-name">{{ auth.currentUser()?.user?.fullName }}</span>
+            <lucide-icon [img]="icons.ChevronDown" [size]="16" />
+          </button>
+          @if (userMenuOpen()) {
+            <div class="menu" role="menu">
+              <div class="menu-header">
+                <strong>{{ auth.currentUser()?.user?.fullName }}</strong>
+                <span>{{ auth.currentUser()?.user?.email }}</span>
+              </div>
+              <a role="menuitem" routerLink="/settings/profile" class="menu-item">
+                <lucide-icon [img]="icons.User" [size]="16" /> Profile & security
+              </a>
+              <button role="menuitem" type="button" class="menu-item" (click)="logout()">
+                <lucide-icon [img]="icons.LogOut" [size]="16" /> Sign out
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="content" tabindex="-1">
+      @if (auth.activeOrganization()?.isSynthetic) {
+        <div class="synthetic-banner" role="note">
+          Synthetic demonstration organization — all records are fictional development data.
+        </div>
+      }
+      @if (!auth.activeOrganization()) {
+        <div class="alert alert-warning" role="alert">
+          Your account has no active organization membership. Ask an administrator to grant access.
+        </div>
+      }
+      <router-outlet />
+    </main>
+  </div>
+</div>
