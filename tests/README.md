@@ -1,19 +1,28 @@
+# Supply Chain Intelligence Platform - Tests
 
-## Licensing
+## Source and ownership
 
-The original test implementations in this directory are
-part of the Supply Chain Intelligence Platform and are
-licensed under the MIT License.
+These tests were developed specifically for the Supply
+Chain Intelligence Platform using AI-assisted development.
 
-See LICENSE for the applicable licensing terms.
+They verify the application's authentication, catalog,
+purchasing, inventory, sales and acceptance scenarios.
 
-Third-party testing frameworks and dependencies remain
-subject to their respective licenses.
+The original test source code is covered by the MIT
+License located at the root of this repository.
 
-## Licensing
+## Dependencies
 
-The original test implementations in this directory
-are licensed under the MIT License.
+The tests use Playwright through the @playwright/test
+npm dependency.
 
-Third-party testing frameworks and dependencies remain
-subject to their respective licenses.
+Playwright is distributed under the Apache-2.0 License:
+https://github.com/microsoft/playwright/blob/main/LICENSE
+
+Playwright is referenced as an external dependency.
+Its source code is not vendored in this directory.
+
+## Test data
+
+The tests use synthetic business records and generated
+test identifiers.
