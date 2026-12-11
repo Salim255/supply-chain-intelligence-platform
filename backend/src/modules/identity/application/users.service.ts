@@ -87,7 +87,11 @@ export class UsersService {
     return toPage(rows.map(toView), Number(count), query);
   }
 
-  async get(ctx: TenantContext, userId: string, manager: EntityManager = this.dataSource.manager): Promise<UserView> {
+  async get(
+    ctx: TenantContext,
+    userId: string,
+    manager: EntityManager = this.dataSource.manager,
+  ): Promise<UserView> {
     const rows = await manager.query<UserRow[]>(
       `${USER_SELECT} WHERE m.organization_id = $1 AND u.id = $2 GROUP BY u.id, pr.user_id, m.id`,
       [ctx.organizationId, userId],
@@ -124,7 +128,11 @@ export class UsersService {
   }
 
   /** Activate or disable the user account itself (blocks login everywhere). */
-  async updateAccountStatus(ctx: TenantContext, userId: string, status: 'active' | 'disabled'): Promise<UserView> {
+  async updateAccountStatus(
+    ctx: TenantContext,
+    userId: string,
+    status: 'active' | 'disabled',
+  ): Promise<UserView> {
     if (userId === ctx.userId && status === 'disabled') {
       throw new BusinessRuleError('You cannot disable your own account');
     }
@@ -147,9 +155,10 @@ export class UsersService {
         status === 'active' ? { status, failedLoginCount: 0, lockedUntil: null } : { status },
       );
       if (status === 'disabled') {
-        await manager.query(`UPDATE sessions SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL`, [
-          userId,
-        ]);
+        await manager.query(
+          `UPDATE sessions SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL`,
+          [userId],
+        );
       }
       await this.audit.record(
         {
@@ -178,7 +187,11 @@ export class UsersService {
     return this.dataSource.transaction(async (manager) => {
       await this.get(ctx, userId, manager);
       if (status === 'inactive') await this.assertNotLastAdministrator(manager, ctx.organizationId, userId);
-      await manager.update(OrganizationMemberEntity, { organizationId: ctx.organizationId, userId }, { status });
+      await manager.update(
+        OrganizationMemberEntity,
+        { organizationId: ctx.organizationId, userId },
+        { status },
+      );
       await this.audit.record(
         {
           organizationId: ctx.organizationId,
@@ -240,9 +253,10 @@ export class UsersService {
         { id: userId },
         { passwordHash: hash, passwordChangedAt: new Date(), failedLoginCount: 0, lockedUntil: null },
       );
-      await manager.query(`UPDATE sessions SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL`, [
-        userId,
-      ]);
+      await manager.query(
+        `UPDATE sessions SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL`,
+        [userId],
+      );
       await this.audit.record(
         {
           organizationId: ctx.organizationId,

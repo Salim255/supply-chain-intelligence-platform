@@ -1,4 +1,15 @@
-import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Put, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CurrentAuth, RequirePermissions, Tenant } from '../../common/auth/decorators';
 import { Permission } from '../../common/auth/permissions';
@@ -41,7 +52,11 @@ export class UsersController {
 
   @Patch(':id/status')
   @ApiOperation({ summary: 'Activate or disable the user account' })
-  setStatus(@Tenant() ctx: TenantContext, @Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateUserStatusDto) {
+  setStatus(
+    @Tenant() ctx: TenantContext,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateUserStatusDto,
+  ) {
     return this.users.updateAccountStatus(ctx, id, dto.status);
   }
 
@@ -57,7 +72,11 @@ export class UsersController {
 
   @Put(':id/roles')
   @ApiOperation({ summary: 'Replace the roles of a member' })
-  assignRoles(@Tenant() ctx: TenantContext, @Param('id', ParseUUIDPipe) id: string, @Body() dto: AssignRolesDto) {
+  assignRoles(
+    @Tenant() ctx: TenantContext,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: AssignRolesDto,
+  ) {
     return this.users.assignRoles(ctx, id, dto.roleCodes);
   }
 

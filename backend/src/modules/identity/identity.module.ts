@@ -7,7 +7,12 @@ import { ProfileController, RolesController, UsersController } from './identity.
 @Global()
 @Module({
   controllers: [UsersController, RolesController, ProfileController],
-  providers: [{ provide: PASSWORD_HASHER, useClass: Argon2PasswordHasher }, UsersService, RolesService, ProfileService],
+  providers: [
+    { provide: PASSWORD_HASHER, useClass: Argon2PasswordHasher },
+    UsersService,
+    RolesService,
+    ProfileService,
+  ],
   exports: [PASSWORD_HASHER, UsersService],
 })
 export class IdentityModule {}

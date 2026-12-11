@@ -13,7 +13,9 @@ export class LoginDto {
   @MaxLength(256)
   password: string;
 
-  @ApiPropertyOptional({ description: 'Keep the session for SESSION_REMEMBER_TTL_SECONDS with a persistent cookie' })
+  @ApiPropertyOptional({
+    description: 'Keep the session for SESSION_REMEMBER_TTL_SECONDS with a persistent cookie',
+  })
   @IsOptional()
   @IsBoolean()
   remember?: boolean;
@@ -47,7 +49,13 @@ export interface CurrentUserView {
     lastLoginAt: string | null;
   };
   organizations: Array<{ id: string; code: string; name: string; baseCurrency: string; roles: string[] }>;
-  activeOrganization: { id: string; code: string; name: string; baseCurrency: string; isSynthetic: boolean } | null;
+  activeOrganization: {
+    id: string;
+    code: string;
+    name: string;
+    baseCurrency: string;
+    isSynthetic: boolean;
+  } | null;
   permissions: string[];
   preferences: { theme: 'light' | 'dark' | 'system'; pageSize: number };
   session: { expiresAt: string; remember: boolean };

@@ -7,6 +7,8 @@ export interface DatabaseOptions {
   url: string;
   poolSize?: number;
   logging?: boolean;
+  /** Suppress TypeORM's own error logging (tests deliberately trigger constraint violations). */
+  quiet?: boolean;
 }
 
 /**
@@ -25,7 +27,7 @@ export function buildDataSourceOptions(options: DatabaseOptions): DataSourceOpti
     synchronize: false,
     migrationsRun: false,
     namingStrategy: new SnakeNamingStrategy(),
-    logging: options.logging ? ['query', 'error'] : ['error', 'migration'],
+    logging: options.logging ? ['query', 'error'] : options.quiet ? false : ['error', 'migration'],
     applicationName: 'scip-backend',
     // Every connection works in UTC regardless of the server's configuration.
     extra: { max: options.poolSize ?? 10, options: '-c TimeZone=UTC' },

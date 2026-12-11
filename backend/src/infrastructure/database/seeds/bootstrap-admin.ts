@@ -48,7 +48,9 @@ function promptHidden(question: string): Promise<string> {
 async function main(): Promise<void> {
   loadEnvFile();
   if ((process.env.APP_ENV ?? 'development') === 'production') {
-    throw new Error('bootstrap:admin is a development-only command and refuses to run when APP_ENV=production');
+    throw new Error(
+      'bootstrap:admin is a development-only command and refuses to run when APP_ENV=production',
+    );
   }
   const email = required('BOOTSTRAP_ADMIN_EMAIL');
   const fullName = process.env.BOOTSTRAP_ADMIN_NAME?.trim() || 'Administrator';
@@ -57,7 +59,8 @@ async function main(): Promise<void> {
   const currency = process.env.BOOTSTRAP_ORG_CURRENCY?.trim() || 'EUR';
   let password = process.env.BOOTSTRAP_ADMIN_PASSWORD ?? '';
   if (!password) {
-    if (!process.stdin.isTTY) throw new Error('Set BOOTSTRAP_ADMIN_PASSWORD or run in an interactive terminal');
+    if (!process.stdin.isTTY)
+      throw new Error('Set BOOTSTRAP_ADMIN_PASSWORD or run in an interactive terminal');
     password = await promptHidden(`Password for ${email}: `);
   }
 
@@ -66,8 +69,11 @@ async function main(): Promise<void> {
   try {
     const pending = await dataSource.showMigrations();
     if (pending) throw new Error('Pending migrations: run `npm run migration:run` first');
-    const exists = await dataSource.query(`SELECT 1 FROM organizations WHERE code = $1`, [orgCode.toUpperCase()]);
-    if (exists.length > 0) throw new Error(`Organization ${orgCode.toUpperCase()} already exists; nothing to do`);
+    const exists = await dataSource.query(`SELECT 1 FROM organizations WHERE code = $1`, [
+      orgCode.toUpperCase(),
+    ]);
+    if (exists.length > 0)
+      throw new Error(`Organization ${orgCode.toUpperCase()} already exists; nothing to do`);
 
     const result = await dataSource.transaction(async (manager) => {
       const org = await provisionOrganization(manager, {
@@ -85,7 +91,7 @@ async function main(): Promise<void> {
       });
       await manager.query(
         `INSERT INTO audit_events (organization_id, actor_user_id, action, entity_type, entity_id, summary)
-         VALUES ($1, $2, 'system.bootstrap', 'organization', $1, 'Development bootstrap created organization and administrator')`,
+         VALUES ($1::uuid, $2, 'system.bootstrap', 'organization', $1::text, 'Development bootstrap created organization and administrator')`,
         [org.id, user.userId],
       );
       return { org, user };

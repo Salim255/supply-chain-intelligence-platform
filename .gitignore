@@ -30,3 +30,6 @@ playwright-report/
 # Database dumps
 *.dump
 *.sql.gz
+
+# TypeScript incremental build info
+*.tsbuildinfo

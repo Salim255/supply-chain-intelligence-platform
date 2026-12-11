@@ -19,6 +19,7 @@ import { OrganizationsModule } from './modules/organizations/organizations.modul
           url: config.DATABASE_URL,
           poolSize: config.DATABASE_POOL_SIZE,
           logging: config.DATABASE_LOGGING,
+          quiet: config.APP_ENV === 'test',
         }),
     }),
     AuditModule,

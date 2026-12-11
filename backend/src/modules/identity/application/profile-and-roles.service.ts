@@ -134,7 +134,9 @@ export class ProfileService {
       );
       if (rows.length === 0) throw new ForbiddenError('You are not an active member of this organization');
     }
-    const existing = await this.dataSource.manager.findOne(UserPreferenceEntity, { where: { userId: ctx.userId } });
+    const existing = await this.dataSource.manager.findOne(UserPreferenceEntity, {
+      where: { userId: ctx.userId },
+    });
     await this.dataSource.manager.upsert(
       UserPreferenceEntity,
       {

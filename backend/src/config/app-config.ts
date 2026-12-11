@@ -1,9 +1,20 @@
 import { plainToInstance, Transform } from 'class-transformer';
-import { IsBoolean, IsIn, IsInt, IsOptional, IsString, Matches, Max, Min, validateSync } from 'class-validator';
+import {
+  IsBoolean,
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  Matches,
+  Max,
+  Min,
+  validateSync,
+} from 'class-validator';
 
 const toBool = ({ value }: { value: unknown }) =>
   value === undefined || value === '' ? undefined : String(value).toLowerCase() === 'true';
-const toInt = ({ value }: { value: unknown }) => (value === undefined || value === '' ? undefined : Number(value));
+const toInt = ({ value }: { value: unknown }) =>
+  value === undefined || value === '' ? undefined : Number(value);
 
 /**
  * Validated environment configuration. Startup fails fast with a readable
@@ -102,7 +113,9 @@ export function validateEnvironment(raw: Record<string, unknown>): EnvironmentVa
     throw new Error(`Invalid configuration:\n${details}`);
   }
   if (config.REDIS_ENABLED) {
-    throw new Error('Invalid configuration:\n  - REDIS_ENABLED: Redis is not supported in V0.1; set it to false');
+    throw new Error(
+      'Invalid configuration:\n  - REDIS_ENABLED: Redis is not supported in V0.1; set it to false',
+    );
   }
   if (config.EXTERNAL_INTEGRATIONS_ENABLED) {
     throw new Error(

@@ -29,7 +29,8 @@ const CONSTRAINT_MESSAGES: Record<string, string> = {
 };
 
 export function isUniqueViolation(error: unknown, constraint?: string): boolean {
-  const driver = (error instanceof QueryFailedError ? error.driverError : undefined) as PgDriverError | undefined;
+  const driver = (error instanceof QueryFailedError ? error.driverError : undefined) as
+    PgDriverError | undefined;
   return driver?.code === '23505' && (!constraint || driver.constraint === constraint);
 }
 

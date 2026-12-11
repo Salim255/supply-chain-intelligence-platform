@@ -22,7 +22,6 @@ export const CurrentAuth = createParamDecorator((_: unknown, ctx: ExecutionConte
 });
 
 /** Authenticated caller with an active organization (tenant-specific endpoints). */
-export const Tenant = createParamDecorator(
-  (_: unknown, ctx: ExecutionContext): TenantContext =>
-    requireTenant(ctx.switchToHttp().getRequest<AuthenticatedRequest>().auth),
+export const Tenant = createParamDecorator((_: unknown, ctx: ExecutionContext): TenantContext =>
+  requireTenant(ctx.switchToHttp().getRequest<AuthenticatedRequest>().auth),
 );

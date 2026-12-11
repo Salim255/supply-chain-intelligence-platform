@@ -49,7 +49,13 @@ export class SessionService {
 
   async create(
     manager: EntityManager,
-    input: { userId: string; organizationId: string | null; remember: boolean; ip?: string; userAgent?: string },
+    input: {
+      userId: string;
+      organizationId: string | null;
+      remember: boolean;
+      ip?: string;
+      userAgent?: string;
+    },
   ): Promise<IssuedSession> {
     const token = generateToken();
     const csrfToken = generateToken();

@@ -12,7 +12,9 @@ import { SessionService } from './session.service';
     // Used only on the login route (per-IP limit); see AuthController.login.
     ThrottlerModule.forRootAsync({
       inject: [APP_CONFIG],
-      useFactory: (config: AppConfig) => [{ name: 'login', ttl: 60_000, limit: config.LOGIN_RATE_LIMIT_PER_MINUTE }],
+      useFactory: (config: AppConfig) => [
+        { name: 'login', ttl: 60_000, limit: config.LOGIN_RATE_LIMIT_PER_MINUTE },
+      ],
     }),
   ],
   controllers: [AuthController],

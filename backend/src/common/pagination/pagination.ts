@@ -39,7 +39,11 @@ export interface Page<T> {
   totalPages: number;
 }
 
-export function toPage<T>(items: T[], total: number, query: Pick<PageQueryDto, 'page' | 'pageSize'>): Page<T> {
+export function toPage<T>(
+  items: T[],
+  total: number,
+  query: Pick<PageQueryDto, 'page' | 'pageSize'>,
+): Page<T> {
   return {
     items,
     page: query.page,

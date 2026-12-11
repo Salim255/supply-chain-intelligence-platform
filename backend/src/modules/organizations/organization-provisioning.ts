@@ -38,10 +38,11 @@ export async function provisionOrganization(
   });
   const id = (inserted.identifiers[0] as { id: string }).id;
   for (const uom of DEFAULT_UNITS_OF_MEASURE) {
-    await manager.query(
-      `INSERT INTO units_of_measure (organization_id, code, name) VALUES ($1, $2, $3)`,
-      [id, uom.code, uom.name],
-    );
+    await manager.query(`INSERT INTO units_of_measure (organization_id, code, name) VALUES ($1, $2, $3)`, [
+      id,
+      uom.code,
+      uom.name,
+    ]);
   }
   return manager.findOneOrFail(OrganizationEntity, { where: { id } });
 }

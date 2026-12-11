@@ -51,7 +51,9 @@ export class OrganizationsService {
   }
 
   async current(ctx: TenantContext) {
-    return toView(await this.dataSource.manager.findOneByOrFail(OrganizationEntity, { id: ctx.organizationId }));
+    return toView(
+      await this.dataSource.manager.findOneByOrFail(OrganizationEntity, { id: ctx.organizationId }),
+    );
   }
 
   async update(ctx: TenantContext, dto: UpdateOrganizationDto) {

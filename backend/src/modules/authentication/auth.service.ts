@@ -13,6 +13,7 @@ import { AuditService } from '../audit/audit.service';
 import { PASSWORD_HASHER, PasswordHasher } from '../identity/application/password-hasher';
 import { normalizeEmail, passwordPolicyViolations } from '../identity/domain/password-policy';
 import { UserEntity } from '../identity/persistence/identity.entities';
+import { returningRows } from '../../common/persistence/query-result';
 import type { CurrentUserView } from './auth.dto';
 import { IssuedSession, SessionService } from './session.service';
 
@@ -116,7 +117,7 @@ export class AuthService {
   private async registerFailedAttempt(user: UserEntity, ip?: string): Promise<void> {
     const max = this.config.LOGIN_MAX_FAILED_ATTEMPTS;
     // Atomic increment; lock and reset the counter when the threshold is reached.
-    const rows = await this.dataSource.query<Array<{ failed_login_count: number; locked_until: Date | null }>>(
+    const result: unknown = await this.dataSource.query(
       `UPDATE users
           SET failed_login_count = CASE WHEN failed_login_count + 1 >= $2 THEN 0 ELSE failed_login_count + 1 END,
               locked_until = CASE WHEN failed_login_count + 1 >= $2
@@ -125,6 +126,7 @@ export class AuthService {
         RETURNING failed_login_count, locked_until`,
       [user.id, max, this.config.LOGIN_LOCK_MINUTES],
     );
+    const rows = returningRows<{ failed_login_count: number; locked_until: Date | null }>(result);
     const lockedNow = rows[0]?.locked_until && new Date(rows[0].locked_until).getTime() > Date.now();
     await this.audit.record({
       action: lockedNow ? 'auth.account_locked' : 'auth.login_failed',
@@ -184,7 +186,11 @@ export class AuthService {
     }
     const hash = await this.hasher.hash(newPassword);
     await this.dataSource.transaction(async (manager) => {
-      await manager.update(UserEntity, { id: user.id }, { passwordHash: hash, passwordChangedAt: new Date() });
+      await manager.update(
+        UserEntity,
+        { id: user.id },
+        { passwordHash: hash, passwordChangedAt: new Date() },
+      );
       // Sign out every other device; keep the current session.
       await this.sessions.revokeAllForUser(user.id, manager, ctx.sessionId);
       await this.audit.record(
@@ -242,7 +248,14 @@ export class AuthService {
     >(`SELECT organization_id, expires_at, remember FROM sessions WHERE id = $1`, [sessionId]);
 
     const orgRows = await this.dataSource.query<
-      Array<{ id: string; code: string; name: string; base_currency: string; is_synthetic: boolean; roles: string[] }>
+      Array<{
+        id: string;
+        code: string;
+        name: string;
+        base_currency: string;
+        is_synthetic: boolean;
+        roles: string[];
+      }>
     >(
       `SELECT o.id, o.code, o.name, o.base_currency, o.is_synthetic,
               COALESCE(array_agg(r.code ORDER BY r.code) FILTER (WHERE r.code IS NOT NULL), '{}') AS roles
