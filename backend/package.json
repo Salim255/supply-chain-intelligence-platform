@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Supply Chain & Inventory Intelligence Platform - NestJS API",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "engines": {
     "node": ">=22.12.0"
   },

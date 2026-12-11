@@ -109,9 +109,55 @@ cmd_create() {
 
   env_file="$ROOT_DIR/backend/.env"
   if [ ! -f "$env_file" ]; then
-    sed -e "s#^DATABASE_URL=.*#DATABASE_URL=postgres://$APP_USER:$app_pw@$HOST:$PORT/$DEV_DB#" \
-        -e "s#^TEST_DATABASE_URL=.*#TEST_DATABASE_URL=postgres://$APP_USER:$app_pw@$HOST:$PORT/$TEST_DB#" \
-        "$ROOT_DIR/.env.example" > "$env_file"
+    DB_APP_USER="$APP_USER" \
+    DB_APP_PASSWORD="$app_pw" \
+    DB_HOST="$HOST" \
+    DB_PORT="$PORT" \
+    DB_DEV_NAME="$DEV_DB" \
+    DB_TEST_NAME="$TEST_DB" \
+    python3 - "$ROOT_DIR/.env.example" "$env_file" <<'PYENV'
+import os
+import sys
+from pathlib import Path
+from urllib.parse import quote, urlunsplit
+
+os.umask(0o077)
+
+def database_url(database):
+    user = quote(os.environ["DB_APP_USER"], safe="")
+    password = quote(os.environ["DB_APP_PASSWORD"], safe="")
+    host = os.environ["DB_HOST"]
+    port = os.environ["DB_PORT"]
+    authority = f"{user}:{password}@{host}:{port}"
+
+    return urlunsplit((
+        "postgresql",
+        authority,
+        "/" + quote(database, safe=""),
+        "",
+        "",
+    ))
+
+values = {
+    "DATABASE_URL": database_url(os.environ["DB_DEV_NAME"]),
+    "TEST_DATABASE_URL": database_url(os.environ["DB_TEST_NAME"]),
+}
+
+template = Path(sys.argv[1]).read_text()
+lines = []
+
+for line in template.splitlines():
+    key = line.partition("=")[0]
+    if key in values:
+        lines.append(f"{key}={values.pop(key)}")
+    else:
+        lines.append(line)
+
+lines.extend(f"{key}={value}" for key, value in values.items())
+
+with Path(sys.argv[2]).open("x") as output:
+    output.write("\n".join(lines) + "\n")
+PYENV
     chmod 600 "$env_file"
     echo "Wrote $env_file with generated local database credentials"
   else
