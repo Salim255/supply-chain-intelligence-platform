@@ -1,4 +1,4 @@
-import { formatDecimal, MoneyPipe, SignedQuantityPipe } from './pipes';
+import { formatDecimal, MoneyPipe, SignedQuantityPipe, JoinPipe } from './pipes';
 
 describe('money formatting', () => {
   it('formats exact API decimals without floating point', () => {
@@ -17,5 +17,12 @@ describe('money formatting', () => {
     const pipe = new SignedQuantityPipe();
     expect(pipe.transform(60)).toBe('+60');
     expect(pipe.transform(-5)).toBe('−5');
+  });
+
+  it('joins only non-empty parts', () => {
+    const pipe = new JoinPipe();
+    expect(pipe.transform(['Rotterdam', null, 'NL'])).toBe('Rotterdam, NL');
+    expect(pipe.transform([null, '  ', undefined])).toBe('—');
+    expect(pipe.transform(['3011', 'Rotterdam'], ' ')).toBe('3011 Rotterdam');
   });
 });

@@ -8,6 +8,9 @@ import { AuthenticationModule } from './modules/authentication/authentication.mo
 import { HealthModule } from './modules/health/health.module';
 import { IdentityModule } from './modules/identity/identity.module';
 import { OrganizationsModule } from './modules/organizations/organizations.module';
+import { ProductsModule } from './modules/products/products.module';
+import { SuppliersModule } from './modules/suppliers/suppliers.module';
+import { WarehousesModule } from './modules/warehouses/warehouses.module';
 
 @Module({
   imports: [
@@ -26,6 +29,9 @@ import { OrganizationsModule } from './modules/organizations/organizations.modul
     IdentityModule,
     AuthenticationModule,
     OrganizationsModule,
+    ProductsModule,
+    SuppliersModule,
+    WarehousesModule,
     HealthModule,
   ],
 })

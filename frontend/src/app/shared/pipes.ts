@@ -51,3 +51,16 @@ export class SignedQuantityPipe implements PipeTransform {
     return value > 0 ? `+${formatted}` : value < 0 ? `−${formatted}` : '0';
   }
 }
+
+/** Joins the non-empty parts of an address-like list: `[city, country] | join: ', '` → "Rotterdam, NL" or "—". */
+@Pipe({ name: 'join' })
+export class JoinPipe implements PipeTransform {
+  transform(
+    parts: ReadonlyArray<string | null | undefined>,
+    separator = ', ',
+    empty = '—',
+  ): string {
+    const text = parts.filter((p): p is string => !!p && p.trim() !== '').join(separator);
+    return text || empty;
+  }
+}

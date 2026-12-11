@@ -25,6 +25,78 @@ export const routes: Routes = [
           import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
       },
       {
+        path: 'products',
+        title: 'Products',
+        canActivate: [permissionGuard],
+        data: { breadcrumb: 'Products', permission: Permission.ProductsRead },
+        loadComponent: () =>
+          import('./features/products/products-list.component').then(
+            (m) => m.ProductsListComponent,
+          ),
+      },
+      {
+        path: 'products/:id',
+        title: 'Product',
+        canActivate: [permissionGuard],
+        data: {
+          breadcrumb: 'Product',
+          parentCrumb: { label: 'Products', url: '/products' },
+          permission: Permission.ProductsRead,
+        },
+        loadComponent: () =>
+          import('./features/products/product-detail.component').then(
+            (m) => m.ProductDetailComponent,
+          ),
+      },
+      {
+        path: 'suppliers',
+        title: 'Suppliers',
+        canActivate: [permissionGuard],
+        data: { breadcrumb: 'Suppliers', permission: Permission.SuppliersRead },
+        loadComponent: () =>
+          import('./features/suppliers/suppliers-list.component').then(
+            (m) => m.SuppliersListComponent,
+          ),
+      },
+      {
+        path: 'suppliers/:id',
+        title: 'Supplier',
+        canActivate: [permissionGuard],
+        data: {
+          breadcrumb: 'Supplier',
+          parentCrumb: { label: 'Suppliers', url: '/suppliers' },
+          permission: Permission.SuppliersRead,
+        },
+        loadComponent: () =>
+          import('./features/suppliers/supplier-detail.component').then(
+            (m) => m.SupplierDetailComponent,
+          ),
+      },
+      {
+        path: 'warehouses',
+        title: 'Warehouses',
+        canActivate: [permissionGuard],
+        data: { breadcrumb: 'Warehouses', permission: Permission.WarehousesRead },
+        loadComponent: () =>
+          import('./features/warehouses/warehouses-list.component').then(
+            (m) => m.WarehousesListComponent,
+          ),
+      },
+      {
+        path: 'warehouses/:id',
+        title: 'Warehouse',
+        canActivate: [permissionGuard],
+        data: {
+          breadcrumb: 'Warehouse',
+          parentCrumb: { label: 'Warehouses', url: '/warehouses' },
+          permission: Permission.WarehousesRead,
+        },
+        loadComponent: () =>
+          import('./features/warehouses/warehouse-detail.component').then(
+            (m) => m.WarehouseDetailComponent,
+          ),
+      },
+      {
         path: 'settings/profile',
         title: 'Profile',
         data: { breadcrumb: 'Profile & security' },
