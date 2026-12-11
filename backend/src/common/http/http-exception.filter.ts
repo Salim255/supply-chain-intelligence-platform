@@ -2,7 +2,8 @@ import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logge
 import { ThrottlerException } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import { RuleViolation } from '../../engine/shared/rule-violation';
-import { BusinessRuleError, DomainError, ErrorCode } from '../errors/domain-errors';
+import { BusinessRuleError, DomainError, ErrorCode, RateLimitedError } from '../errors/domain-errors';
+import { redactUrl } from '../logging/redaction';
 import { translatePostgresError } from '../errors/postgres-errors';
 
 export interface ErrorResponseBody {
@@ -44,11 +45,14 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     const ctx = host.switchToHttp();
     const request = ctx.getRequest<Request>();
     const response = ctx.getResponse<Response>();
-    const body = this.toBody(exception, request.originalUrl ?? request.url);
+    const body = this.toBody(exception, redactUrl(request.originalUrl ?? request.url));
+    if (exception instanceof RateLimitedError && exception.retryAfterSeconds) {
+      response.setHeader('Retry-After', String(exception.retryAfterSeconds));
+    }
     if (body.statusCode >= 500) {
-      // Log the stack, never request bodies (which may contain credentials).
+      // Log the stack, never request bodies (which may contain credentials) or query strings.
       this.logger.error(
-        `${request.method} ${request.originalUrl} failed`,
+        `${request.method} ${redactUrl(request.originalUrl)} failed`,
         exception instanceof Error ? exception.stack : String(exception),
       );
     }

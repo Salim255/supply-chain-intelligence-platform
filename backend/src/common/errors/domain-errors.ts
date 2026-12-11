@@ -56,3 +56,14 @@ export class ForbiddenError extends DomainError {
     super(message);
   }
 }
+
+/** Too many attempts; `retryAfterSeconds` becomes the Retry-After header (HTTP 429). */
+export class RateLimitedError extends DomainError {
+  readonly code = 'RATE_LIMITED' as const;
+  constructor(
+    message = 'Too many attempts. Please try again later.',
+    readonly retryAfterSeconds?: number,
+  ) {
+    super(message, retryAfterSeconds ? { retryAfterSeconds } : undefined);
+  }
+}

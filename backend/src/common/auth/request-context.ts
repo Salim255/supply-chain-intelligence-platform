@@ -16,6 +16,14 @@ export interface AuthContext {
   organizationId: string | null;
   permissions: ReadonlySet<PermissionCode>;
   ip?: string;
+  /** 'mfa' when a second factor was verified for this session. */
+  assurance: 'password' | 'mfa';
+  /** Last password (or second-factor) confirmation; gates sensitive account operations. */
+  reauthenticatedAt: Date;
+  /** Signed in with a password that no longer meets the policy: business APIs are blocked. */
+  passwordChangeRequired: boolean;
+  /** The organization requires MFA for one of the user's roles and the user has not enrolled. */
+  mfaEnrollmentRequired: boolean;
 }
 
 /** An AuthContext guaranteed to carry an organization: required by all tenant-specific operations. */
