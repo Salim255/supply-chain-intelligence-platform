@@ -45,3 +45,15 @@ Decisions taken while implementing V0.1, in milestone order. Each entry states t
 - **Gap-free document numbers** (`PO-000001`, `GR-000001`) from a per-organization `document_sequences` row locked inside the creating transaction.
 - **DATE columns are read as text** so no time-zone conversion can shift a calendar day.
 - **Explicit SQL in repositories** for the ledger and purchasing: row locks, `ON CONFLICT` and recursive location paths are clearer and more predictable than ORM abstractions here.
+
+## Milestone 6 — customers, draft sales orders, dashboard
+
+- **Draft sales orders never touch inventory.** The sales module has no dependency on the inventory ledger; it only reads current stock on hand to show availability per line, for information. Reservation and fulfilment are future engine work (see `future-engine-boundaries.md`). An e2e test asserts stock is unchanged after a draft is created.
+- **Sales order statuses in V0.1 are `draft` and `cancelled` only.** The engine (`engine/sales/sales-order-rules.ts`) refuses edits outside draft and new orders for customers that are on hold or archived.
+- **Unit price is required on sales lines.** There is no price list yet, so guessing a price would be wrong. Totals use the same Decimal.js helpers as purchasing (`engine/shared/money.ts`).
+- **Order currency is the customer's currency**; the shipping address defaults to the customer's default shipping address and must belong to that customer and be of type shipping.
+- **One default address per customer and type**, enforced by a partial unique index; the first address of a type becomes the default.
+- **Dashboard from real queries, sectioned by permission.** `GET /dashboard` returns `catalog`, `inventory`, `purchasing` and `sales` sections; a section is `null` when the user lacks that module's read permission, so one endpoint serves every role without leaking data.
+- **Stock value is labelled with its method** (`last_purchase_price`): the most recent received unit price per SKU, per currency, with units that have no purchase price reported separately instead of being valued at zero. It is an indicator, not accounting valuation.
+- **Charts follow the data-viz rules:** one axis per chart, a legend only for the two-series chart, colours from validated `--viz-series-*` tokens (light and dark chosen separately), and a data table under every chart because the orange series has low contrast on white. ECharts is tree-shaken (`shared/echarts-setup.ts`: bar chart, grid, legend, tooltip, canvas) and lazy loaded: ~153 kB gzipped instead of ~311 kB.
+- **Theme switching sets `data-theme` before updating the signal**, so charts that read CSS variables in a computed re-render with the new palette.

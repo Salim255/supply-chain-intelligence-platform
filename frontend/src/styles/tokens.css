@@ -70,6 +70,9 @@
   --color-text-muted: #5b6678;
   --color-text-subtle: #8a94a6;
   --color-text-inverse: #ffffff;
+  /* Chart series (validated for CVD separation on this surface: dataviz validate_palette) */
+  --viz-series-1: #257de0;
+  --viz-series-2: #f47230;
 
   --color-primary: #2357d9;
   --color-primary-hover: #1b47b8;
@@ -114,6 +117,8 @@
   --color-text-muted: #a2acbd;
   --color-text-subtle: #747f93;
   --color-text-inverse: #0e1117;
+  --viz-series-1: #338ced;
+  --viz-series-2: #e76624;
 
   --color-primary: #5b8cff;
   --color-primary-hover: #7aa2ff;

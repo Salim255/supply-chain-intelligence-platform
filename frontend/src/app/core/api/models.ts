@@ -355,3 +355,93 @@ export interface ReceiptResult {
   receipt: GoodsReceipt;
   purchaseOrder: PurchaseOrder;
 }
+
+// --- Customers and sales -----------------------------------------------------------
+
+export interface CustomerListItem {
+  id: string;
+  code: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  currency: string;
+  status: 'active' | 'on_hold' | 'archived';
+  city: string | null;
+  countryCode: string | null;
+  draftOrders: number;
+}
+
+export interface CustomerAddress {
+  id: string;
+  addressType: 'billing' | 'shipping';
+  label: string | null;
+  line1: string;
+  line2: string | null;
+  postalCode: string | null;
+  city: string;
+  countryCode: string;
+  isDefault: boolean;
+}
+
+export interface Customer {
+  id: string;
+  code: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  taxId: string | null;
+  currency: string;
+  paymentTermsDays: number;
+  notes: string | null;
+  status: 'active' | 'on_hold' | 'archived';
+  createdAt: string;
+  updatedAt: string;
+  addresses: CustomerAddress[];
+  draftOrders: number;
+}
+
+export interface SalesOrderListItem {
+  id: string;
+  number: string;
+  status: 'draft' | 'cancelled';
+  currency: string;
+  orderDate: string;
+  requestedDate: string | null;
+  customerReference: string | null;
+  totalAmount: string;
+  customer: { id: string; code: string; name: string };
+  lineCount: number;
+  units: number;
+  createdAt: string;
+}
+
+export interface SalesOrder {
+  id: string;
+  number: string;
+  status: 'draft' | 'cancelled';
+  customer: { id: string; code: string; name: string };
+  shippingAddress: { id: string; label: string | null; line1: string; city: string; countryCode: string } | null;
+  currency: string;
+  orderDate: string;
+  requestedDate: string | null;
+  customerReference: string | null;
+  notes: string | null;
+  totalAmount: string;
+  createdBy: string | null;
+  createdAt: string;
+  updatedAt: string;
+  lines: Array<{
+    id: string;
+    lineNo: number;
+    productVariantId: string;
+    sku: string;
+    variantName: string;
+    productName: string;
+    unitOfMeasure: string;
+    quantity: number;
+    unitPrice: string;
+    lineTotal: string;
+    availableNow: number;
+    availability: 'available' | 'partial' | 'unavailable';
+  }>;
+}

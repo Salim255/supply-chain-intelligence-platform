@@ -24,6 +24,6 @@ export const appConfig: ApplicationConfig = {
       withXsrfConfiguration({ cookieName: 'XSRF-TOKEN', headerName: 'X-XSRF-TOKEN' }),
     ),
     // ECharts is loaded lazily, only on pages that render charts.
-    provideEchartsCore({ echarts: () => import('echarts') }),
+    provideEchartsCore({ echarts: () => import('./shared/echarts-setup') }),
   ],
 };

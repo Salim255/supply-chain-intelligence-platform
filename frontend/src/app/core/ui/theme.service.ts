@@ -44,7 +44,8 @@ export class ThemeService {
   private apply(): void {
     const pref = this.preference();
     const dark = pref === 'dark' || (pref === 'system' && !!this.media?.matches);
-    this.effective.set(dark ? 'dark' : 'light');
+    // Attribute first: listeners of `effective` (e.g. charts) read the resulting CSS variables.
     this.document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    this.effective.set(dark ? 'dark' : 'light');
   }
 }

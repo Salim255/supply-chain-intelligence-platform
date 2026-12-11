@@ -1,20 +1,12 @@
-import Decimal from 'decimal.js';
+import { lineAmount, sumAmounts } from '../shared/money';
 import { assertInteger, RuleViolation } from '../shared/rule-violation';
 
 export type PurchaseOrderStatus = 'draft' | 'confirmed' | 'partially_received' | 'received' | 'cancelled';
 
-const MONEY_SCALE = 4;
-const D = Decimal.clone({ precision: 40, rounding: Decimal.ROUND_HALF_UP });
-
-/** quantity × unit price with exact decimal arithmetic (string in, string out). */
-export function orderLineTotal(quantity: number, unitPrice: string): string {
-  assertInteger(quantity, 'Quantity');
-  return new D(unitPrice).times(quantity).toFixed(MONEY_SCALE);
-}
-
-export function orderTotal(lineTotals: string[]): string {
-  return lineTotals.reduce((acc, v) => acc.plus(v), new D(0)).toFixed(MONEY_SCALE);
-}
+/** quantity × unit price, exact. */
+export const orderLineTotal = lineAmount;
+/** Sum of line totals, exact. */
+export const orderTotal = sumAmounts;
 
 export interface OrderLineState {
   id: string;

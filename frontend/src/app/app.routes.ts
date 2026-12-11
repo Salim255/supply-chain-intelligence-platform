@@ -147,6 +147,54 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'customers',
+        title: 'Customers',
+        canActivate: [permissionGuard],
+        data: { breadcrumb: 'Customers', permission: Permission.CustomersRead },
+        loadComponent: () =>
+          import('./features/customers/customers-list.component').then(
+            (m) => m.CustomersListComponent,
+          ),
+      },
+      {
+        path: 'customers/:id',
+        title: 'Customer',
+        canActivate: [permissionGuard],
+        data: {
+          breadcrumb: 'Customer',
+          parentCrumb: { label: 'Customers', url: '/customers' },
+          permission: Permission.CustomersRead,
+        },
+        loadComponent: () =>
+          import('./features/customers/customer-detail.component').then(
+            (m) => m.CustomerDetailComponent,
+          ),
+      },
+      {
+        path: 'sales/orders',
+        title: 'Sales orders',
+        canActivate: [permissionGuard],
+        data: { breadcrumb: 'Sales orders', permission: Permission.SalesRead },
+        loadComponent: () =>
+          import('./features/sales/sales-orders-list.component').then(
+            (m) => m.SalesOrdersListComponent,
+          ),
+      },
+      {
+        path: 'sales/orders/:id',
+        title: 'Sales order',
+        canActivate: [permissionGuard],
+        data: {
+          breadcrumb: 'Sales order',
+          parentCrumb: { label: 'Sales orders', url: '/sales/orders' },
+          permission: Permission.SalesRead,
+        },
+        loadComponent: () =>
+          import('./features/sales/sales-order-detail.component').then(
+            (m) => m.SalesOrderDetailComponent,
+          ),
+      },
+      {
         path: 'settings/profile',
         title: 'Profile',
         data: { breadcrumb: 'Profile & security' },

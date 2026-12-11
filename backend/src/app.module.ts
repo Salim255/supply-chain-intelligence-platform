@@ -12,6 +12,9 @@ import { ProductsModule } from './modules/products/products.module';
 import { SuppliersModule } from './modules/suppliers/suppliers.module';
 import { InventoryModule } from './modules/inventory/inventory.module';
 import { PurchasingModule } from './modules/purchasing/purchasing.module';
+import { CustomersModule } from './modules/customers/customers.module';
+import { SalesModule } from './modules/sales/sales.module';
+import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { WarehousesModule } from './modules/warehouses/warehouses.module';
 
 @Module({
@@ -36,6 +39,9 @@ import { WarehousesModule } from './modules/warehouses/warehouses.module';
     WarehousesModule,
     InventoryModule,
     PurchasingModule,
+    CustomersModule,
+    SalesModule,
+    DashboardModule,
     HealthModule,
   ],
 })

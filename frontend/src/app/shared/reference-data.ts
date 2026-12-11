@@ -1,7 +1,12 @@
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { ApiService, Page } from '../core/api/api.service';
-import { LocationOption, SupplierListItem, WarehouseListItem } from '../core/api/models';
+import {
+  CustomerListItem,
+  LocationOption,
+  SupplierListItem,
+  WarehouseListItem,
+} from '../core/api/models';
 
 /** Option lists for select boxes (active records only, first 100). */
 @Injectable({ providedIn: 'root' })
@@ -18,6 +23,13 @@ export class ReferenceDataService {
   async activeSuppliers(): Promise<SupplierListItem[]> {
     const page = await firstValueFrom(
       this.api.get<Page<SupplierListItem>>('/suppliers', { status: 'active', pageSize: 100 }),
+    );
+    return page.items;
+  }
+
+  async activeCustomers(): Promise<CustomerListItem[]> {
+    const page = await firstValueFrom(
+      this.api.get<Page<CustomerListItem>>('/customers', { status: 'active', pageSize: 100 }),
     );
     return page.items;
   }
